@@ -2,73 +2,373 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>A股短线数据看板</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A股短线监控 · 预览版 v2</title>
 <style>
-:root{--bg:#f4f6fa;--panel:#fff;--text:#172033;--muted:#778198;--line:#e8ecf3;--red:#e34d59;--green:#159b76;--blue:#4268d5;--amber:#d18a27;--shadow:0 4px 18px rgba(25,42,75,.05)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
-header{background:#17233c;color:#fff;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-size:19px;font-weight:750;letter-spacing:.3px}.sub{color:#b9c4d8;font-size:12px;margin-top:3px}.date{font-size:12px;color:#d0d8e7}
-main{max-width:1500px;margin:22px auto;padding:0 20px 40px}
-.section-title{font-size:16px;font-weight:750;margin:0 0 13px}
-.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-.metric{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 16px;box-shadow:var(--shadow);min-height:108px;position:relative}
-.metric-label{font-size:12px;color:var(--muted);font-weight:600}.metric-value{font-size:27px;font-weight:780;letter-spacing:-.5px;margin:7px 0 1px;font-variant-numeric:tabular-nums}
-.metric-note{font-size:11px;color:var(--muted)}.red{color:var(--red)}.green{color:var(--green)}.blue{color:var(--blue)}
-.tip{position:absolute;z-index:20;left:12px;top:calc(100% - 2px);width:260px;background:#17233c;color:#fff;border-radius:9px;padding:11px 12px;box-shadow:0 10px 28px #17233c33;display:none;font-size:12px}
-.metric:hover .tip{display:block}.tip strong{display:block;margin-bottom:6px;color:#dce6ff}.tip-list{display:flex;flex-wrap:wrap;gap:5px}.tip-list span{background:#ffffff19;padding:3px 6px;border-radius:5px}
-.lower{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;margin-top:15px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:16px}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.panel-title{font-weight:750;font-size:15px}
-.controls{display:flex;gap:8px;flex-wrap:wrap}input,select{border:1px solid var(--line);background:#fff;border-radius:7px;padding:8px 10px;color:var(--text);font-size:12px;outline:none}
-input{min-width:150px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px}
-table{width:100%;border-collapse:collapse;min-width:1120px;font-size:12px}th{background:#f7f8fb;color:#69758b;font-weight:650;text-align:left;white-space:nowrap;padding:11px 10px;position:sticky;top:0;cursor:pointer}
-td{padding:11px 10px;border-top:1px solid #eef1f6;white-space:nowrap}tbody tr:hover{background:#fafbfe}.code{color:#788399;font-variant-numeric:tabular-nums}.name{font-weight:700}.tag{display:inline-block;padding:3px 7px;border-radius:5px;font-size:11px;font-weight:650;margin:1px 3px 1px 0;background:#eef2ff;color:#5269bd}
-.tag.first{background:#fff0f0;color:#d64c57}.tag.one{background:#fff4df;color:#b97918}.tag.boom{background:#f0edff;color:#7656c8}.topic-wrap{display:inline-flex;gap:3px;position:relative;flex-wrap:wrap;max-width:230px;vertical-align:middle}.topic{background:#eef3ff;color:#4864b7;border-radius:4px;padding:3px 6px;font-size:11px}.topic-more{display:none;position:absolute;top:100%;left:0;z-index:10;background:#17233c;color:white;padding:9px;border-radius:8px;min-width:230px;box-shadow:0 8px 20px #17233c30}.topic-wrap:hover .topic-more{display:block}.topic-more div{padding:3px 0}.topic-more b{float:right;color:#aebeff}.board{list-style:none;padding:0;margin:0}.board li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.board li:last-child{border:0}.rank{display:inline-flex;width:19px;height:19px;border-radius:5px;background:#f0f3f9;align-items:center;justify-content:center;margin-right:8px;color:#65718a;font-size:11px}
-.ladder{display:flex;flex-wrap:wrap;gap:7px}.ladder button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:8px 10px;font-size:12px;color:#5d6880;cursor:pointer}.ladder button.active{background:#edf2ff;border-color:#cbd7ff;color:#365bc1}.ladder b{font-size:14px;margin-left:5px;color:var(--text)}
-.foot{color:#98a1b2;font-size:11px;margin-top:12px}
-@media(max-width:1050px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.lower{grid-template-columns:1fr}}
-@media(max-width:620px){header{padding:15px}.date{display:none}main{padding:0 10px 28px;margin:14px auto}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{padding:12px;min-height:100px}.metric-value{font-size:24px}.lower{gap:10px}.panel{padding:12px}.panel-head{align-items:flex-start;flex-direction:column}.controls{width:100%}input{flex:1;min-width:0;width:100%}.tip{width:230px}.board-panel{order:2}}
+:root{--red:#d32f2f;--green:#2e7d32;--bg:#0d0d0d;--border:#2a2a2a;--text:#e0e0e0;--muted:#888}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:13px/1.5 -apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:8px 14px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:10;flex-wrap:wrap}
+header h1{font-size:15px}
+nav a{color:var(--muted);text-decoration:none;padding:4px 10px;border-radius:4px;font-size:12px}
+nav a.active{color:var(--text);background:#222}
+#status{margin-left:auto;font-size:11px;color:var(--muted);max-width:50%}
+#indices{display:flex;gap:18px;padding:10px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.idx{min-width:140px}.idx .name{font-size:11px;color:var(--muted)}
+.idx .val{font-size:18px;font-weight:600}
+.up{color:var(--red)}.down{color:var(--green)}.flat{color:var(--muted)}
+#overview{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.stat{padding:10px 16px;border-right:1px solid var(--border);min-width:96px}
+.stat .label{font-size:11px;color:var(--muted)}.stat .num{font-size:20px;font-weight:700}
+.ladder-row{display:flex;gap:10px;padding:1px 0}
+.ladder-row .k{width:44px;color:var(--muted)}
+#filters{display:flex;gap:10px;padding:8px 14px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--border)}
+#filters input,#filters select{background:#1a1a1a;border:1px solid #333;color:var(--text);padding:4px 8px;border-radius:3px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:#111;cursor:pointer;font-weight:600}
+td.num,th.num{text-align:right}
+.tag{display:inline-block;font-size:10px;padding:1px 5px;border-radius:3px;margin-right:3px;background:#2a2a2a}
+.tag.lb{background:#3a1a1a;color:#ff6b6b}.tag.zb{background:#3a2a1a;color:#ffa94d}.tag.yz{background:#1a2a3a;color:#74c0fc}
+.reason{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+#tooltip{position:fixed;pointer-events:none;background:#1e1e1e;border:1px solid #444;border-radius:4px;padding:8px 10px;font-size:12px;max-width:420px;z-index:1000;display:none;white-space:pre-wrap;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+#realtimePage{display:none;padding:12px 14px}
+.rt-head{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px}
+.rt-stat .label{font-size:11px;color:var(--muted)}.rt-stat .num{font-size:18px;font-weight:700}
+.topic{border:1px solid var(--border);border-radius:6px;margin-bottom:10px;overflow:hidden}
+.topic-h{padding:8px 12px;background:#141414;display:flex;justify-content:space-between;font-weight:600}
+.stock-row{display:flex;gap:12px;padding:6px 12px;border-top:1px solid #1e1e1e;flex-wrap:wrap}
+.stock-row .left{display:flex;gap:10px;min-width:280px;flex:1;flex-wrap:wrap}
+.stock-row .right{flex:2;min-width:220px;color:#bbb}
+.badge{font-size:10px;padding:1px 5px;border-radius:3px}
+.badge.sealed{background:#3a1a1a;color:#ff6b6b}.badge.broken{background:#3a2a1a;color:#ffa94d}
+@media(max-width:700px){.idx{min-width:110px}table{font-size:11px}th,td{padding:4px 6px}}
 </style>
 </head>
 <body>
-<header><div><div class="brand">A股短线数据看板</div><div class="sub">市场情绪 · 涨停梯队 · 题材关联</div></div><div class="date">演示数据 · 2026-12-19</div></header>
-<main>
-  <h2 class="section-title">今日市场总览</h2>
-  <section class="metrics">
-    <div class="metric"><div class="metric-label">涨停 / 跌停</div><div class="metric-value"><span class="red">52</span> <span style="color:#aab2c0;font-size:19px">/</span> <span class="green">8</span></div><div class="metric-note">悬停查看具体股票名单</div><div class="tip"><strong>涨停 52 只</strong><div class="tip-list"><span>华胜天成</span><span>利欧股份</span><span>中科曙光</span><span>机器人</span><span>万向钱潮</span><span>更多…</span></div><strong style="margin-top:9px">跌停 8 只</strong><div class="tip-list"><span>示例股份A</span><span>示例股份B</span><span>示例股份C</span><span>更多…</span></div></div></div>
-    <div class="metric"><div class="metric-label">封板率</div><div class="metric-value blue">78.8%</div><div class="metric-note">52 涨停 / 14 炸板</div><div class="tip"><strong>封板率计算</strong>涨停家数 ÷（涨停家数 + 炸板家数）<br>52 ÷（52 + 14）= 78.8%</div></div>
-    <div class="metric"><div class="metric-label">一字涨停</div><div class="metric-value">6 <span style="font-size:13px;color:#8b95a8;font-weight:500">只</span></div><div class="metric-note">悬停查看具体股票名单</div><div class="tip"><strong>一字涨停 6 只</strong><div class="tip-list"><span>示例股份A</span><span>示例股份B</span><span>示例股份C</span><span>示例股份D</span><span>示例股份E</span><span>示例股份F</span></div></div></div>
-    <div class="metric"><div class="metric-label">最高连板</div><div class="metric-value red">5 <span style="font-size:13px;color:#8b95a8;font-weight:500">板</span></div><div class="metric-note">当前市场最高连板高度</div></div>
-    <div class="metric"><div class="metric-label">涨停梯队</div><div class="ladder" style="margin-top:10px"><button data-filter="首板">首板<b>31</b></button><button data-filter="2板">2板<b>12</b></button><button data-filter="3板">3板<b>5</b></button><button data-filter="4板">4板<b>3</b></button><button data-filter="5板">5板<b>1</b></button></div></div>
-    <div class="metric"><div class="metric-label">涨停板块 TOP 3</div><div style="margin-top:7px;font-size:12px;line-height:1.9">1. 机器人 <b style="float:right">8 家</b><br>2. 人工智能 <b style="float:right">6 家</b><br>3. 半导体 <b style="float:right">5 家</b></div></div>
-  </section>
-  <section class="lower">
-    <div class="panel">
-      <div class="panel-head"><div class="panel-title">今日涨停股票明细</div><div class="controls"><input id="search" placeholder="搜索代码 / 名称 / 题材"><select id="filter"><option value="">全部连板</option><option>首板</option><option>2板</option><option>3板</option><option>4板</option><option>5板</option></select></div></div>
-      <div class="table-wrap"><table><thead><tr><th>代码</th><th>名称</th><th>连板 / 特征</th><th>涨幅</th><th>流通市值</th><th>涨停原因 / 题材关联</th><th>成交量</th><th>成交额</th><th>封单金额</th><th>首次涨停</th><th>最后封板</th></tr></thead><tbody id="rows"></tbody></table></div>
-      <div class="foot">演示数据仅用于展示页面结构与交互，非实时行情。点击连板梯队或使用筛选框可筛选股票。</div>
-    </div>
-    <aside class="panel board-panel"><div class="panel-title" style="margin-bottom:10px">板块涨停家数排名</div><ul class="board"><li><span><i class="rank">1</i>机器人</span><b>8 家</b></li><li><span><i class="rank">2</i>人工智能</span><b>6 家</b></li><li><span><i class="rank">3</i>半导体</span><b>5 家</b></li><li><span><i class="rank">4</i>智能制造</span><b>4 家</b></li><li><span><i class="rank">5</i>汽车零部件</span><b>4 家</b></li><li><span><i class="rank">6</i>算力</span><b>3 家</b></li><li><span><i class="rank">7</i>低空经济</span><b>3 家</b></li></ul></aside>
-  </section>
-</main>
+<header>
+  <h1>A股短线监控</h1>
+  <nav>
+    <a href="#overview" class="active" onclick="showPage('overview')">市场总览</a>
+    <a href="#realtime" onclick="showPage('realtime')">实时涨停原因</a>
+  </nav>
+  <span id="status">加载中…</span>
+</header>
+
+<div id="overviewPage">
+  <div id="indices"></div>
+  <div id="overview"></div>
+  <div id="filters">
+    <input id="q" placeholder="搜索代码 / 名称 / 题材" oninput="renderTable()">
+    <select id="lbFilter" onchange="renderTable()">
+      <option value="">全部连板</option><option value="1">首板</option><option value="2">2板</option>
+      <option value="3">3板</option><option value="4">4板</option><option value="5+">5板及以上</option>
+    </select>
+    <select id="yzFilter" onchange="renderTable()">
+      <option value="">全部股票</option><option value="yz">仅一字板</option><option value="no">非一字板</option>
+    </select>
+    <span id="tableCount" style="font-size:11px;color:var(--muted)"></span>
+  </div>
+  <div style="overflow-x:auto">
+    <table id="ztTable">
+      <thead><tr>
+        <th onclick="sortBy('code')">代码</th><th onclick="sortBy('name')">名称</th>
+        <th>连板</th><th>炸板</th><th>一字</th>
+        <th class="num" onclick="sortBy('pct')">涨幅</th>
+        <th class="num" onclick="sortBy('ltsz')">流通市值</th>
+        <th>涨停原因/题材</th>
+        <th class="num" onclick="sortBy('amount')">成交额</th>
+        <th class="num" onclick="sortBy('fund')">封单</th>
+        <th>首封</th><th>最后封板</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="realtimePage">
+  <div class="rt-head" id="rtStats"></div>
+  <div id="rtTopics"></div>
+</div>
+
+<div id="tooltip"></div>
+
 <script>
-const stocks=[
-{c:"600410",n:"华胜天成",l:"首板",one:false,b:"炸板1次",p:"10.02%",m:"126.8亿",t:[["人工智能","5.82%"],["算力","4.36%"],["云计算","2.15%"],["信创","1.86%"]],v:"38.2万手",a:"12.6亿",f:"2.35亿",s:"09:42",e:"14:56"},
-{c:"002131",n:"利欧股份",l:"2板",one:false,b:"",p:"10.04%",m:"98.4亿",t:[["机器人","6.12%"],["人工智能","5.82%"],["短剧游戏","2.15%"]],v:"82.1万手",a:"18.3亿",f:"3.12亿",s:"09:31",e:"09:31"},
-{c:"603667",n:"五洲新春",l:"3板",one:true,b:"",p:"10.00%",m:"73.2亿",t:[["机器人","6.12%"],["工业自动化","3.48%"],["汽车零部件","2.15%"]],v:"12.8万手",a:"6.8亿",f:"4.26亿",s:"09:25",e:"09:25"},
-{c:"002747",n:"埃斯顿",l:"首板",one:false,b:"炸板2次",p:"10.01%",m:"112.5亿",t:[["机器人","6.12%"],["工业自动化","3.48%"],["智能制造","1.86%"],["高端装备","1.23%"]],v:"25.6万手",a:"9.2亿",f:"1.08亿",s:"10:16",e:"14:21"},
-{c:"000559",n:"万向钱潮",l:"2板",one:false,b:"",p:"10.05%",m:"154.6亿",t:[["汽车零部件","4.15%"],["机器人","3.48%"],["智能制造","1.86%"]],v:"46.3万手",a:"14.7亿",f:"2.74亿",s:"09:48",e:"10:02"},
-{c:"688256",n:"寒武纪",l:"首板",one:false,b:"",p:"20.00%",m:"1,280亿",t:[["人工智能","5.82%"],["半导体","4.73%"],["算力","4.36%"]],v:"8.6万手",a:"31.5亿",f:"5.82亿",s:"13:06",e:"13:06"},
-{c:"002230",n:"科大讯飞",l:"首板",one:false,b:"炸板1次",p:"10.00%",m:"482.1亿",t:[["人工智能","5.82%"],["大模型","4.36%"],["教育","1.92%"]],v:"31.7万手",a:"22.4亿",f:"1.86亿",s:"10:33",e:"13:52"},
-{c:"603019",n:"中科曙光",l:"4板",one:false,b:"",p:"10.00%",m:"358.7亿",t:[["算力","4.36%"],["人工智能","5.82%"],["服务器","3.12%"]],v:"29.4万手",a:"27.6亿",f:"6.18亿",s:"09:37",e:"09:37"}
-];
-let active="";
-function render(){const q=document.querySelector("#search").value.trim().toLowerCase();const f=document.querySelector("#filter").value||active;
-document.querySelector("#rows").innerHTML=stocks.filter(x=>(!f||x.l===f)&&(!q||(x.c+x.n+x.t.map(z=>z[0]).join("")).toLowerCase().includes(q))).map(x=>`<tr><td class="code">${x.c}</td><td class="name">${x.n}</td><td><span class="tag ${x.l==="首板"?"first":""}">${x.l==="首板"?"首板":x.l}</span>${x.one?'<span class="tag one">一字板</span>':""}${x.b?`<span class="tag boom">${x.b}</span>`:""}</td><td class="red">${x.p}</td><td>${x.m}</td><td><span class="topic-wrap">${x.t.slice(0,3).map(z=>`<span class="topic">${z[0]}</span>`).join("")}<span class="topic-more">${x.t.map(z=>`<div>${z[0]} <b>+${z[1]}</b></div>`).join("")}</span></span></td><td>${x.v}</td><td>${x.a}</td><td>${x.f}</td><td>${x.s}</td><td>${x.e}</td></tr>`).join("")}
-document.querySelector("#search").addEventListener("input",render);document.querySelector("#filter").addEventListener("change",()=>{active="";render()});
-document.querySelectorAll(".ladder button").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.filter;active=active===v?"":v;document.querySelectorAll(".ladder button").forEach(x=>x.classList.toggle("active",x.dataset.filter===active));document.querySelector("#filter").value="";render()}));
-document.querySelectorAll("th").forEach((th,i)=>th.addEventListener("click",()=>{const body=document.querySelector("#rows");const rows=[...body.querySelectorAll("tr")];rows.sort((a,b)=>a.children[i].innerText.localeCompare(b.children[i].innerText,"zh-CN",{numeric:true}));rows.forEach(r=>body.appendChild(r))}));
-render();
+const EM = "https://push2ex.eastmoney.com";
+const EMQ = "https://push2.eastmoney.com";
+const UT = "7eea3edcaed734bea9cbfc24409ed989";
+const PROXY = "https://api.allorigins.win/raw?url="; // 代理
+let SNAP = null, SORT = { key: "lbc", dir: -1 };
+
+const fmtPct = v => (v > 0 ? "+" : "") + Number(v).toFixed(2) + "%";
+const cls = v => v > 0 ? "up" : v < 0 ? "down" : "flat";
+const fmtAmt = v => {
+  if (v == null || isNaN(v)) return "—";
+  if (Math.abs(v) >= 1e8) return (v / 1e8).toFixed(1) + "亿";
+  if (Math.abs(v) >= 1e4) return (v / 1e4).toFixed(0) + "万";
+  return v;
+};
+const fmtTime = t => {
+  if (!t) return "—";
+  t = String(t).padStart(6, "0");
+  return t.slice(0, 2) + ":" + t.slice(2, 4) + ":" + t.slice(4, 6);
+};
+
+// 统一走代理请求
+async function proxied(url) {
+  const r = await fetch(PROXY + encodeURIComponent(url), { cache: "no-store" });
+  if (!r.ok) throw new Error("proxy http " + r.status);
+  return r.text();
+}
+
+async function resolveDate() {
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(Date.now() - i * 864e5);
+    const ymd = d.toISOString().slice(0, 10).replace(/-/g, "");
+    try {
+      const txt = await proxied(`${EM}/getTopicZTPool?ut=${UT}&dpt=wz.ztzt&Pageindex=0&pagesize=1&sort=fbt:asc&date=${ymd}`);
+      const j = JSON.parse(txt);
+      if (j.data && j.data.pool && j.data.pool.length) return ymd;
+    } catch (e) {}
+  }
+  return new Date().toISOString().slice(0, 10).replace(/-/g, "");
+}
+
+async function fetchPool(kind, date) {
+  const map = { zt: "getTopicZTPool", zb: "getTopicZBPool", dt: "getTopicDTPool" };
+  try {
+    const txt = await proxied(`${EM}/${map[kind]}?ut=${UT}&dpt=wz.ztzt&Pageindex=0&pagesize=500&sort=fbt:asc&date=${date}`);
+    const j = JSON.parse(txt);
+    return j.data?.pool || [];
+  } catch (e) { return []; }
+}
+
+async function fetchIndex() {
+  try {
+    const secids = "1.000001,0.399001,0.399006,1.000688";
+    const txt = await proxied(`${EMQ}/api/qt/ulist.np/get?fltt=2&secids=${secids}&fields=f2,f3,f4,f12,f14,f6&_=${Date.now()}`);
+    const j = JSON.parse(txt);
+    return (j.data?.diff || []).map(x => ({ code: x.f12, name: x.f14, price: x.f2, pct: x.f3, chg: x.f4, amount: x.f6 }));
+  } catch (e) { return []; }
+}
+
+async function load() {
+  const date = await resolveDate();
+  const [ztRaw, zbRaw, dtRaw, idx] = await Promise.all([
+    fetchPool("zt", date), fetchPool("zb", date), fetchPool("dt", date), fetchIndex()
+  ]);
+
+  const zt = ztRaw.map(x => ({
+    code: x.c, name: x.n, pct: x.zdp, price: x.p,
+    lbc: x.lbc || 1, zbc: x.zbc || 0,
+    fbt: x.fbt, lbt: x.lbt,
+    fund: x.fund, amount: x.amount, ltsz: x.ltsz,
+    sector: x.hybk || x.zqmc || "其他",
+    isYizi: x.fbt && String(x.fbt) <= "093000" && x.lbt === x.fbt
+  }));
+  const dt = dtRaw.map(x => ({ code: x.c, name: x.n }));
+
+  const byLbc = {};
+  for (const s of zt) {
+    const k = s.lbc >= 5 ? "5+" : String(s.lbc);
+    (byLbc[k] = byLbc[k] || []).push(s);
+  }
+  const sectorCount = {};
+  for (const s of zt) sectorCount[s.sector] = (sectorCount[s.sector] || 0) + 1;
+  const topSectors = Object.entries(sectorCount).sort((a, b) => b[1] - a[1]).slice(0, 10);
+
+  SNAP = {
+    ts: Date.now(), date, index: idx, zt, dt, reasons: {},
+    stats: {
+      ztCount: zt.length, dtCount: dt.length, zbCount: zbRaw.length,
+      sealRate: zt.length + zbRaw.length ? zt.length / (zt.length + zbRaw.length) * 100 : 0,
+      yizi: zt.filter(s => s.isYizi),
+      maxLbc: zt.reduce((m, s) => Math.max(m, s.lbc), 0),
+      ladder: byLbc, topSectors
+    }
+  };
+  document.getElementById("status").textContent =
+    `交易日 ${date} · 更新 ${new Date(SNAP.ts).toLocaleTimeString()}` +
+    (zt.length ? "" : " · 无数据（非交易时段或代理限流）");
+  renderAll();
+}
+
+function showPage(p) {
+  document.getElementById("overviewPage").style.display = p === "overview" ? "block" : "none";
+  document.getElementById("realtimePage").style.display = p === "realtime" ? "block" : "none";
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + p));
+  if (p === "realtime") renderRealtime();
+}
+
+function renderAll() {
+  renderIndices(); renderOverview(); renderTable();
+  if (document.getElementById("realtimePage").style.display !== "none") renderRealtime();
+}
+
+function renderIndices() {
+  const totalAmt = (SNAP.index || []).reduce((a, x) => a + (x.amount || 0), 0);
+  document.getElementById("indices").innerHTML =
+    (SNAP.index || []).map(x => `
+      <div class="idx"><div class="name">${x.name}</div>
+      <div class="val ${cls(x.pct)}">${x.price} <span style="font-size:12px">${fmtPct(x.pct)}</span></div>
+      <div style="font-size:11px;color:var(--muted)">成交 ${fmtAmt(x.amount)}</div></div>`).join("") +
+    `<div class="idx"><div class="name">两市成交额（沪深）</div>
+     <div class="val">${fmtAmt(totalAmt)}</div>
+     <div style="font-size:11px;color:var(--muted)">较上一交易日 —</div></div>`;
+}
+
+function renderOverview() {
+  const s = SNAP.stats;
+  const maxStock = SNAP.zt.find(x => x.lbc === s.maxLbc) || {};
+  const tip = data => `onmouseenter="showTip(event,${JSON.stringify(JSON.stringify(data))})" onmouseleave="hideTip()"`;
+  document.getElementById("overview").innerHTML = `
+    <div class="stat" ${tip({ 涨停: SNAP.zt.map(x => x.name), 跌停: SNAP.dt.map(x => x.name) })}>
+      <div class="label">涨停 / 跌停</div>
+      <div class="num"><span class="up">${s.ztCount}</span> / <span class="down">${s.dtCount}</span></div>
+    </div>
+    <div class="stat">
+      <div class="label">封板率</div>
+      <div class="num">${s.sealRate.toFixed(1)}%</div>
+      <div style="font-size:11px;color:var(--muted)">涨停${s.ztCount} 炸板${s.zbCount}</div>
+    </div>
+    <div class="stat" ${tip(s.yizi.map(x => x.name))}>
+      <div class="label">一字涨停</div><div class="num">${s.yizi.length}</div>
+    </div>
+    <div class="stat">
+      <div class="label">最高连板</div><div class="num">${s.maxLbc}板</div>
+      <div style="font-size:11px;color:var(--muted)">${maxStock.name || ""}</div>
+    </div>
+    <div class="stat" style="min-width:200px">
+      <div class="label">连板梯队</div>
+      ${["5+", "4", "3", "2", "1"].map(k => {
+        const arr = s.ladder[k] || [];
+        return `<div class="ladder-row" ${tip(arr.map(x => x.name))}>
+          <span class="k">${k === "5+" ? "5板+" : k === "1" ? "首板" : k + "板"}</span>
+          <span>${arr.length}只</span></div>`;
+      }).join("")}
+    </div>
+    <div class="stat" style="min-width:180px" ${tip(s.topSectors)}>
+      <div class="label">涨停板块排名</div>
+      <div class="num" style="font-size:13px">${s.topSectors.slice(0, 3).map(([k, v]) => k + " " + v).join(" · ") || "—"}</div>
+    </div>`;
+}
+
+function renderTable() {
+  if (!SNAP) return;
+  const q = (document.getElementById("q").value || "").toLowerCase();
+  const lb = document.getElementById("lbFilter").value;
+  const yz = document.getElementById("yzFilter").value;
+  let list = (SNAP.zt || []).filter(s => {
+    if (q && !(s.code + s.name + (s.sector || "")).toLowerCase().includes(q)) return false;
+    if (lb && (lb === "5+" ? s.lbc < 5 : s.lbc !== Number(lb))) return false;
+    if (yz === "yz" && !s.isYizi) return false;
+    if (yz === "no" && s.isYizi) return false;
+    return true;
+  });
+  list.sort((a, b) => {
+    const x = a[SORT.key], y = b[SORT.key];
+    return (x > y ? 1 : x < y ? -1 : 0) * SORT.dir;
+  });
+  document.getElementById("tableCount").textContent = list.length + "只";
+  document.querySelector("#ztTable tbody").innerHTML = list.map(s => `
+    <tr>
+      <td>${s.code}</td><td>${s.name}</td>
+      <td>${s.lbc >= 2 ? `<span class="tag lb">${s.lbc}天${s.lbc}板</span>` : '<span class="tag lb">首板</span>'}${s.zbc ? `<span class="tag zb">炸板${s.zbc}次</span>` : ""}</td>
+      <td>${s.isYizi ? '<span class="tag yz">一字</span>' : ""}</td>
+      <td class="num ${cls(s.pct)}">${fmtPct(s.pct)}</td>
+      <td class="num">${fmtAmt(s.ltsz)}</td>
+      <td class="reason" onmouseenter="showTip(event,${JSON.stringify(JSON.stringify(s.sector || "暂无可靠归因"))})" onmouseleave="hideTip()">${s.sector || '<span style="color:#666">暂无可靠归因</span>'}</td>
+      <td class="num">${fmtAmt(s.amount)}</td>
+      <td class="num">${fmtAmt(s.fund)}</td>
+      <td>${fmtTime(s.fbt)}</td><td>${fmtTime(s.lbt)}</td>
+    </tr>`).join("");
+}
+
+function sortBy(k) {
+  if (SORT.key === k) SORT.dir *= -1; else { SORT.key = k; SORT.dir = -1; }
+  renderTable();
+}
+
+let tipTimer = null, tipData = null;
+function showTip(e, data) {
+  tipData = data;
+  if (tipTimer) return;
+  tipTimer = setTimeout(() => {
+    tipTimer = null;
+    const el = document.getElementById("tooltip");
+    el.textContent = Array.isArray(data) ? (data.length ? data.join("  ") : "无") : data;
+    el.style.display = "block";
+    moveTip(e);
+  }, 80);
+}
+function moveTip(e) {
+  const el = document.getElementById("tooltip");
+  if (el.style.display === "none") return;
+  let x = e.clientX + 16, y = e.clientY + 16;
+  const r = el.getBoundingClientRect();
+  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 16;
+  if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 16;
+  el.style.left = Math.max(4, x) + "px";
+  el.style.top = Math.max(4, y) + "px";
+}
+document.addEventListener("mousemove", e => {
+  if (document.getElementById("tooltip").style.display !== "none") moveTip(e);
+});
+function hideTip() {
+  if (tipTimer) { clearTimeout(tipTimer); tipTimer = null; }
+  document.getElementById("tooltip").style.display = "none";
+}
+document.addEventListener("click", e => {
+  if (innerWidth >= 768) return;
+  const t = e.target.closest("[onmouseenter]");
+  if (t) {
+    const m = t.getAttribute("onmouseenter").match(/showTip\(event,(.*)\)/);
+    if (m) {
+      const d = JSON.parse(m[1]);
+      const el = document.getElementById("tooltip");
+      el.textContent = Array.isArray(d) ? d.join("  ") : d;
+      el.style.display = "block";
+      el.style.left = "10px"; el.style.top = "70px";
+    }
+  } else hideTip();
+});
+
+function renderRealtime() {
+  if (!SNAP) return;
+  const s = SNAP.stats;
+  document.getElementById("rtStats").innerHTML = `
+    <div class="rt-stat"><div class="label">今日触及涨停</div><div class="num">${SNAP.zt.length}</div></div>
+    <div class="rt-stat"><div class="label">当前封板</div><div class="num up">${s.ztCount}</div></div>
+    <div class="rt-stat"><div class="label">当前炸板</div><div class="num" style="color:#ffa94d">${s.zbCount}</div></div>
+    <div class="rt-stat"><div class="label">数据时间</div><div style="font-size:13px">${new Date(SNAP.ts).toLocaleTimeString()}</div></div>`;
+  const groups = {};
+  for (const st of SNAP.zt) {
+    const k = st.sector || "其他";
+    (groups[k] = groups[k] || []).push(st);
+  }
+  document.getElementById("rtTopics").innerHTML = Object.entries(groups)
+    .sort((a, b) => b[1].length - a[1].length)
+    .map(([k, arr]) => `
+      <div class="topic">
+        <div class="topic-h">
+          <span>${k} <span style="font-weight:400;color:var(--muted);font-size:11px">${arr.length}只</span></span>
+          <span style="font-size:11px;color:var(--muted)">按连板排序</span>
+        </div>
+        <div>${arr.sort((a, b) => b.lbc - a.lbc).map(st => `
+          <div class="stock-row">
+            <div class="left">
+              <b>${st.name}</b><span style="color:var(--muted)">${st.code}</span>
+              <span class="${cls(st.pct)}">${fmtPct(st.pct)}</span>
+              <span class="tag lb">${st.lbc}板</span>
+              <span class="badge ${st.zbc ? "broken" : "sealed"}">${st.zbc ? "炸板" : "封板"}</span>
+            </div>
+            <div class="right">${SNAP.reasons[st.code] || '<span style="color:#666">暂无可靠归因</span>'}</div>
+          </div>`).join("")}</div>
+      </div>`).join("");
+}
+
+load();
+setInterval(load, 45000); // 代理限流 20/min，45s 保守
 </script>
-</body></html>
+</body>
+</html>
