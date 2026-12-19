@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A股短线数据看板</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--text:#172033;--muted:#778198;--line:#e8ecf3;--red:#e34d59;--green:#159b76;--blue:#4268d5;--amber:#d18a27;--shadow:0 4px 18px rgba(25,42,75,.05)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+header{background:#17233c;color:#fff;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:19px;font-weight:750;letter-spacing:.3px}.sub{color:#b9c4d8;font-size:12px;margin-top:3px}.date{font-size:12px;color:#d0d8e7}
+main{max-width:1500px;margin:22px auto;padding:0 20px 40px}
+.section-title{font-size:16px;font-weight:750;margin:0 0 13px}
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.metric{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 16px;box-shadow:var(--shadow);min-height:108px;position:relative}
+.metric-label{font-size:12px;color:var(--muted);font-weight:600}.metric-value{font-size:27px;font-weight:780;letter-spacing:-.5px;margin:7px 0 1px;font-variant-numeric:tabular-nums}
+.metric-note{font-size:11px;color:var(--muted)}.red{color:var(--red)}.green{color:var(--green)}.blue{color:var(--blue)}
+.tip{position:absolute;z-index:20;left:12px;top:calc(100% - 2px);width:260px;background:#17233c;color:#fff;border-radius:9px;padding:11px 12px;box-shadow:0 10px 28px #17233c33;display:none;font-size:12px}
+.metric:hover .tip{display:block}.tip strong{display:block;margin-bottom:6px;color:#dce6ff}.tip-list{display:flex;flex-wrap:wrap;gap:5px}.tip-list span{background:#ffffff19;padding:3px 6px;border-radius:5px}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;margin-top:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.panel-title{font-weight:750;font-size:15px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}input,select{border:1px solid var(--line);background:#fff;border-radius:7px;padding:8px 10px;color:var(--text);font-size:12px;outline:none}
+input{min-width:150px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px}
+table{width:100%;border-collapse:collapse;min-width:1120px;font-size:12px}th{background:#f7f8fb;color:#69758b;font-weight:650;text-align:left;white-space:nowrap;padding:11px 10px;position:sticky;top:0;cursor:pointer}
+td{padding:11px 10px;border-top:1px solid #eef1f6;white-space:nowrap}tbody tr:hover{background:#fafbfe}.code{color:#788399;font-variant-numeric:tabular-nums}.name{font-weight:700}.tag{display:inline-block;padding:3px 7px;border-radius:5px;font-size:11px;font-weight:650;margin:1px 3px 1px 0;background:#eef2ff;color:#5269bd}
+.tag.first{background:#fff0f0;color:#d64c57}.tag.one{background:#fff4df;color:#b97918}.tag.boom{background:#f0edff;color:#7656c8}.topic-wrap{display:inline-flex;gap:3px;position:relative;flex-wrap:wrap;max-width:230px;vertical-align:middle}.topic{background:#eef3ff;color:#4864b7;border-radius:4px;padding:3px 6px;font-size:11px}.topic-more{display:none;position:absolute;top:100%;left:0;z-index:10;background:#17233c;color:white;padding:9px;border-radius:8px;min-width:230px;box-shadow:0 8px 20px #17233c30}.topic-wrap:hover .topic-more{display:block}.topic-more div{padding:3px 0}.topic-more b{float:right;color:#aebeff}.board{list-style:none;padding:0;margin:0}.board li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.board li:last-child{border:0}.rank{display:inline-flex;width:19px;height:19px;border-radius:5px;background:#f0f3f9;align-items:center;justify-content:center;margin-right:8px;color:#65718a;font-size:11px}
+.ladder{display:flex;flex-wrap:wrap;gap:7px}.ladder button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:8px 10px;font-size:12px;color:#5d6880;cursor:pointer}.ladder button.active{background:#edf2ff;border-color:#cbd7ff;color:#365bc1}.ladder b{font-size:14px;margin-left:5px;color:var(--text)}
+.foot{color:#98a1b2;font-size:11px;margin-top:12px}
+@media(max-width:1050px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.lower{grid-template-columns:1fr}}
+@media(max-width:620px){header{padding:15px}.date{display:none}main{padding:0 10px 28px;margin:14px auto}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{padding:12px;min-height:100px}.metric-value{font-size:24px}.lower{gap:10px}.panel{padding:12px}.panel-head{align-items:flex-start;flex-direction:column}.controls{width:100%}input{flex:1;min-width:0;width:100%}.tip{width:230px}.board-panel{order:2}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">A股短线数据看板</div><div class="sub">市场情绪 · 涨停梯队 · 题材关联</div></div><div class="date">演示数据 · 2026-12-19</div></header>
+<main>
+  <h2 class="section-title">今日市场总览</h2>
+  <section class="metrics">
+    <div class="metric"><div class="metric-label">涨停 / 跌停</div><div class="metric-value"><span class="red">52</span> <span style="color:#aab2c0;font-size:19px">/</span> <span class="green">8</span></div><div class="metric-note">悬停查看具体股票名单</div><div class="tip"><strong>涨停 52 只</strong><div class="tip-list"><span>华胜天成</span><span>利欧股份</span><span>中科曙光</span><span>机器人</span><span>万向钱潮</span><span>更多…</span></div><strong style="margin-top:9px">跌停 8 只</strong><div class="tip-list"><span>示例股份A</span><span>示例股份B</span><span>示例股份C</span><span>更多…</span></div></div></div>
+    <div class="metric"><div class="metric-label">封板率</div><div class="metric-value blue">78.8%</div><div class="metric-note">52 涨停 / 14 炸板</div><div class="tip"><strong>封板率计算</strong>涨停家数 ÷（涨停家数 + 炸板家数）<br>52 ÷（52 + 14）= 78.8%</div></div>
+    <div class="metric"><div class="metric-label">一字涨停</div><div class="metric-value">6 <span style="font-size:13px;color:#8b95a8;font-weight:500">只</span></div><div class="metric-note">悬停查看具体股票名单</div><div class="tip"><strong>一字涨停 6 只</strong><div class="tip-list"><span>示例股份A</span><span>示例股份B</span><span>示例股份C</span><span>示例股份D</span><span>示例股份E</span><span>示例股份F</span></div></div></div>
+    <div class="metric"><div class="metric-label">最高连板</div><div class="metric-value red">5 <span style="font-size:13px;color:#8b95a8;font-weight:500">板</span></div><div class="metric-note">当前市场最高连板高度</div></div>
+    <div class="metric"><div class="metric-label">涨停梯队</div><div class="ladder" style="margin-top:10px"><button data-filter="首板">首板<b>31</b></button><button data-filter="2板">2板<b>12</b></button><button data-filter="3板">3板<b>5</b></button><button data-filter="4板">4板<b>3</b></button><button data-filter="5板">5板<b>1</b></button></div></div>
+    <div class="metric"><div class="metric-label">涨停板块 TOP 3</div><div style="margin-top:7px;font-size:12px;line-height:1.9">1. 机器人 <b style="float:right">8 家</b><br>2. 人工智能 <b style="float:right">6 家</b><br>3. 半导体 <b style="float:right">5 家</b></div></div>
+  </section>
+  <section class="lower">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">今日涨停股票明细</div><div class="controls"><input id="search" placeholder="搜索代码 / 名称 / 题材"><select id="filter"><option value="">全部连板</option><option>首板</option><option>2板</option><option>3板</option><option>4板</option><option>5板</option></select></div></div>
+      <div class="table-wrap"><table><thead><tr><th>代码</th><th>名称</th><th>连板 / 特征</th><th>涨幅</th><th>流通市值</th><th>涨停原因 / 题材关联</th><th>成交量</th><th>成交额</th><th>封单金额</th><th>首次涨停</th><th>最后封板</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="foot">演示数据仅用于展示页面结构与交互，非实时行情。点击连板梯队或使用筛选框可筛选股票。</div>
+    </div>
+    <aside class="panel board-panel"><div class="panel-title" style="margin-bottom:10px">板块涨停家数排名</div><ul class="board"><li><span><i class="rank">1</i>机器人</span><b>8 家</b></li><li><span><i class="rank">2</i>人工智能</span><b>6 家</b></li><li><span><i class="rank">3</i>半导体</span><b>5 家</b></li><li><span><i class="rank">4</i>智能制造</span><b>4 家</b></li><li><span><i class="rank">5</i>汽车零部件</span><b>4 家</b></li><li><span><i class="rank">6</i>算力</span><b>3 家</b></li><li><span><i class="rank">7</i>低空经济</span><b>3 家</b></li></ul></aside>
+  </section>
+</main>
+<script>
+const stocks=[
+{c:"600410",n:"华胜天成",l:"首板",one:false,b:"炸板1次",p:"10.02%",m:"126.8亿",t:[["人工智能","5.82%"],["算力","4.36%"],["云计算","2.15%"],["信创","1.86%"]],v:"38.2万手",a:"12.6亿",f:"2.35亿",s:"09:42",e:"14:56"},
+{c:"002131",n:"利欧股份",l:"2板",one:false,b:"",p:"10.04%",m:"98.4亿",t:[["机器人","6.12%"],["人工智能","5.82%"],["短剧游戏","2.15%"]],v:"82.1万手",a:"18.3亿",f:"3.12亿",s:"09:31",e:"09:31"},
+{c:"603667",n:"五洲新春",l:"3板",one:true,b:"",p:"10.00%",m:"73.2亿",t:[["机器人","6.12%"],["工业自动化","3.48%"],["汽车零部件","2.15%"]],v:"12.8万手",a:"6.8亿",f:"4.26亿",s:"09:25",e:"09:25"},
+{c:"002747",n:"埃斯顿",l:"首板",one:false,b:"炸板2次",p:"10.01%",m:"112.5亿",t:[["机器人","6.12%"],["工业自动化","3.48%"],["智能制造","1.86%"],["高端装备","1.23%"]],v:"25.6万手",a:"9.2亿",f:"1.08亿",s:"10:16",e:"14:21"},
+{c:"000559",n:"万向钱潮",l:"2板",one:false,b:"",p:"10.05%",m:"154.6亿",t:[["汽车零部件","4.15%"],["机器人","3.48%"],["智能制造","1.86%"]],v:"46.3万手",a:"14.7亿",f:"2.74亿",s:"09:48",e:"10:02"},
+{c:"688256",n:"寒武纪",l:"首板",one:false,b:"",p:"20.00%",m:"1,280亿",t:[["人工智能","5.82%"],["半导体","4.73%"],["算力","4.36%"]],v:"8.6万手",a:"31.5亿",f:"5.82亿",s:"13:06",e:"13:06"},
+{c:"002230",n:"科大讯飞",l:"首板",one:false,b:"炸板1次",p:"10.00%",m:"482.1亿",t:[["人工智能","5.82%"],["大模型","4.36%"],["教育","1.92%"]],v:"31.7万手",a:"22.4亿",f:"1.86亿",s:"10:33",e:"13:52"},
+{c:"603019",n:"中科曙光",l:"4板",one:false,b:"",p:"10.00%",m:"358.7亿",t:[["算力","4.36%"],["人工智能","5.82%"],["服务器","3.12%"]],v:"29.4万手",a:"27.6亿",f:"6.18亿",s:"09:37",e:"09:37"}
+];
+let active="";
+function render(){const q=document.querySelector("#search").value.trim().toLowerCase();const f=document.querySelector("#filter").value||active;
+document.querySelector("#rows").innerHTML=stocks.filter(x=>(!f||x.l===f)&&(!q||(x.c+x.n+x.t.map(z=>z[0]).join("")).toLowerCase().includes(q))).map(x=>`<tr><td class="code">${x.c}</td><td class="name">${x.n}</td><td><span class="tag ${x.l==="首板"?"first":""}">${x.l==="首板"?"首板":x.l}</span>${x.one?'<span class="tag one">一字板</span>':""}${x.b?`<span class="tag boom">${x.b}</span>`:""}</td><td class="red">${x.p}</td><td>${x.m}</td><td><span class="topic-wrap">${x.t.slice(0,3).map(z=>`<span class="topic">${z[0]}</span>`).join("")}<span class="topic-more">${x.t.map(z=>`<div>${z[0]} <b>+${z[1]}</b></div>`).join("")}</span></span></td><td>${x.v}</td><td>${x.a}</td><td>${x.f}</td><td>${x.s}</td><td>${x.e}</td></tr>`).join("")}
+document.querySelector("#search").addEventListener("input",render);document.querySelector("#filter").addEventListener("change",()=>{active="";render()});
+document.querySelectorAll(".ladder button").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.filter;active=active===v?"":v;document.querySelectorAll(".ladder button").forEach(x=>x.classList.toggle("active",x.dataset.filter===active));document.querySelector("#filter").value="";render()}));
+document.querySelectorAll("th").forEach((th,i)=>th.addEventListener("click",()=>{const body=document.querySelector("#rows");const rows=[...body.querySelectorAll("tr")];rows.sort((a,b)=>a.children[i].innerText.localeCompare(b.children[i].innerText,"zh-CN",{numeric:true}));rows.forEach(r=>body.appendChild(r))}));
+render();
+</script>
+</body></html>
